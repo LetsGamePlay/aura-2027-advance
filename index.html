@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AURA 2027 — Japanese Mindset & Daily Goal Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #122420 0%, #090d10 60%, #050709 100%);
+      color: #f3f4f6;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .harada-cell { font-size: 9px; line-height: 1.15; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass border-b border-white/10 px-4 py-3 flex items-center justify-between max-w-lg mx-auto">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-black font-bold text-sm">✦</div>
+      <div>
+        <h1 class="text-base font-bold tracking-wider text-amber-300">AURA 2027</h1>
+        <p class="text-[10px] text-emerald-300">16 Japanese Wisdoms & Goal Studio</p>
+      </div>
+    </div>
+    <button onclick="checkInStreak()" class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold">
+      🔥 <span id="streakCount">1</span> Day
+    </button>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Ad Slot -->
+    <div class="glass rounded-xl p-2 text-center border-dashed border-white/15">
+      <span class="text-[10px] uppercase tracking-widest text-gray-500">AdSense / Adsterra Banner Slot</span>
+    </div>
+
+    <!-- TAB 1: AURA CARD & LIFESTYLE CHECK-IN -->
+    <section id="tab-aura" class="tab-content active space-y-4">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <h2 class="text-lg font-bold text-white text-center">Your Permanent 2027 Aura Card</h2>
+        <input type="text" id="userNameInput" placeholder="Enter your name..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white text-sm" />
+        
+        <select id="lifestyleSelect" onchange="saveProfileSettings()"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-amber-200 text-xs">
+          <option value="career">Focus: Career, Study & Success</option>
+          <option value="fitness">Focus: Health, Energy & Fitness</option>
+          <option value="detox">Focus: Less Phone / Social Media Detox</option>
+          <option value="peace">Focus: Mental Peace & Overthinking Relief</option>
+        </select>
+
+        <button onclick="startAuraGeneration()"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-black font-bold text-sm">
+          ✨ Generate / View My 2027 Card
+        </button>
+
+        <!-- Smart Daily Advice Box -->
+        <div id="smartAdviceBox" class="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-xs text-emerald-200 leading-relaxed"></div>
+
+        <div id="auraResultBox" class="hidden space-y-3 pt-2">
+          <div class="rounded-2xl overflow-hidden border border-amber-400/40 mx-auto max-w-[270px]">
+            <canvas id="auraCanvas" width="1080" height="1920" class="w-full h-auto block"></canvas>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadCanvas('auraCanvas', 'My-2027-Aura.png')" class="py-2.5 rounded-xl bg-white text-black font-bold text-xs">⬇️ Download Story</button>
+            <button onclick="shareToWhatsApp('aura')" class="py-2.5 rounded-xl bg-emerald-500 text-black font-bold text-xs">📲 Share WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 16 JAPANESE WISDOMS & DAILY STATUS -->
+    <section id="tab-daily" class="tab-content space-y-4">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-amber-300">🇯🇵 16 Japanese Wisdom Cards</h2>
+          <button onclick="nextWisdom()" class="px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold">Next Card ↻</button>
+        </div>
+        <p class="text-xs text-gray-400">Tap "Next Card" to explore all 16 Japanese philosophies & download as WhatsApp Status.</p>
+
+        <div class="rounded-2xl overflow-hidden border border-white/20 mx-auto max-w-[270px]">
+          <canvas id="dailyCanvas" width="1080" height="1920" class="w-full h-auto block"></canvas>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="downloadCanvas('dailyCanvas', 'Japanese-Wisdom-Status.png')" class="py-2.5 rounded-xl bg-amber-400 text-black font-bold text-xs">⬇️ Save Status</button>
+          <button onclick="shareToWhatsApp('daily')" class="py-2.5 rounded-xl bg-emerald-500 text-black font-bold text-xs">📲 Share WhatsApp</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HARADA 64-HABIT GRID -->
+    <section id="tab-harada" class="tab-content space-y-4">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">Harada 64-Habit Grid</h2>
+          <span id="habitProgressBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-bold">0/64</span>
+        </div>
+        <select id="goalPresetSelect" onchange="renderHaradaGrid()" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-amber-200">
+          <option value="wealth">💰 Wealth & Financial Freedom</option>
+          <option value="fitness">💪 Peak Health & Fitness</option>
+          <option value="business">🚀 Business & Career Growth</option>
+          <option value="peace">🧘 Inner Peace & Focus</option>
+        </select>
+        <div class="overflow-x-auto">
+          <div id="haradaGridContainer" class="grid grid-cols-9 gap-1 min-w-[320px] bg-black/40 p-1.5 rounded-xl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VIP STORE -->
+    <section id="tab-vip" class="tab-content space-y-4">
+      <div class="glass rounded-2xl p-4 border-amber-400/30 space-y-3">
+        <h2 class="text-lg font-bold text-amber-300">👑 AURA 2027 VIP Planner (₹49)</h2>
+        <p class="text-xs text-gray-300">Get the printable 365-day Harada PDF workbook + 30 luxury status templates.</p>
+        <a href="https://razorpay.com" target="_blank" rel="noopener"
+          class="block text-center py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black font-bold text-xs">
+          Unlock VIP Bundle — ₹49 →
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 3-Sec Ad Modal -->
+  <div id="adTimerModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
+    <div class="glass rounded-2xl p-5 max-w-xs w-full text-center space-y-3">
+      <h3 class="text-sm font-bold text-amber-300">Creating Your 2027 Card (<span id="adCountdown">3</span>s)...</h3>
+      <div class="p-4 rounded-xl bg-white/5 border border-dashed border-white/20 text-[10px] text-gray-400">[AD_BANNER_SLOT]</div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-white/10 max-w-lg mx-auto grid grid-cols-4 py-2">
+    <button onclick="switchTab('aura', this)" class="nav-btn text-amber-400 flex flex-col items-center text-[10px] font-bold">✨<span>2027 Aura</span></button>
+    <button onclick="switchTab('daily', this)" class="nav-btn text-gray-400 flex flex-col items-center text-[10px] font-bold">🇯🇵<span>16 Wisdoms</span></button>
+    <button onclick="switchTab('harada', this)" class="nav-btn text-gray-400 flex flex-col items-center text-[10px] font-bold">📊<span>64-Grid</span></button>
+    <button onclick="switchTab('vip', this)" class="nav-btn text-gray-400 flex flex-col items-center text-[10px] font-bold">👑<span>VIP ₹49</span></button>
+  </nav>
+
+  <script>
+    // PERMANENT USER DATABASE (LocalStorage)
+    let db = JSON.parse(localStorage.getItem('aura2027_db')) || {
+      name: '',
+      lifestyle: 'career',
+      streak: 1,
+      lastCheckIn: new Date().toDateString(),
+      completedHabits: {}
+    };
+
+    function saveDB() {
+      localStorage.setItem('aura2027_db', JSON.stringify(db));
+    }
+
+    // 16 JAPANESE PSYCHOLOGY & WISDOM CONCEPTS
+    const japaneseWisdoms = [
+      { title: "1. IKIGAI (生き甲斐)", desc: "Find your reason for waking up: where your passion, talent, and the world's needs meet." },
+      { title: "2. KAIZEN (改善)", desc: "Improve just 1% every single day. Small daily steps build unstoppable 2027 empires." },
+      { title: "3. KINTSUGI (金継ぎ)", desc: "Your past struggles are not flaws—fill your cracks with gold and shine stronger." },
+      { title: "4. SHOSHIN (初心)", desc: "Keep a beginner's mind. Stay curious, humble, and hungry to learn every day." },
+      { title: "5. WABI-SABI (侘寂)", desc: "Accept imperfection. Progress matters far more than waiting for the perfect moment." },
+      { title: "6. GANBARU (頑張る)", desc: "Give your absolute best with patience and quiet determination until the goal is done." },
+      { title: "7. SHINRIN-YOKU (森林浴)", desc: "Step away from screens and absorb nature—20 minutes outdoors resets your mind." },
+      { title: "8. HARA HACHI BU (腹八分目)", desc: "Eat until 80% full. Lightness in the body creates razor-sharp focus in the mind." },
+      { title: "9. OMOIYARI (思いやり)", desc: "Practice deep empathy. Helping others win automatically elevates your own life." },
+      { title: "10. MOTTAINAI (もったいない)", desc: "Respect your time, energy, and money. Waste nothing—invest every hour wisely." },
+      { title: "11. SHU-HA-RI (守破離)", desc: "First master the rules, then adapt them, and finally create your own unique path." },
+      { title: "12. ZANSHIN (残心)", desc: "Stay alert and focused even after finishing a task—true masters never get careless." },
+      { title: "13. GAMAN (我慢)", desc: "Endure temporary discomfort with dignity. Tough seasons create unbreakable leaders." },
+      { title: "14. KODAWARI (こだわり)", desc: "Take pride in tiny details. Excellence in small things brings massive success." },
+      { title: "15. ICHIGO ICHIE (一期一会)", desc: "Treasure this exact moment—it will never happen the same way twice." },
+      { title: "16. MUSHIN (無心)", desc: "Let go of overthinking and fear. Act with a calm, clear, and fearless mind." }
+    ];
+
+    // 16 LIFESTYLE & DAILY MOTIVATION QUOTES
+    const lifestyleQuotes = {
+      career: [
+        "Do your hardest 1-hour task before checking any messages today.",
+        "Your 2027 success is hidden in the skills you practice quietly today.",
+        "Don't just stay busy—focus on the 1 task that moves your income forward.",
+        "Consistency beats talent when talent gets lazy. Show up today."
+      ],
+      fitness: [
+        "Drink 3 liters of water and walk 8,000 steps—your energy will double.",
+        "Treat your body like a temple; high physical energy creates high wealth.",
+        "Sleep 30 minutes earlier tonight—recovery is the secret to peak focus.",
+        "One workout today puts you ahead of 90% of people making excuses."
+      ],
+      detox: [
+        "Protect your mornings: zero social media for the first 60 minutes after waking.",
+        "Stop scrolling other people's lives—spend that 1 hour building your own.",
+        "Silence notifications for 2 hours today and watch your brain power return.",
+        "Digital peace is the new luxury. Guard your attention like gold."
+      ],
+      peace: [
+        "You don't need to control everything today—just take the next calm step.",
+        "Breathe in confidence, breathe out overthinking. You are right on time.",
+        "Say 'no' to anything that drains your peace this week.",
+        "A calm mind solves in 5 minutes what a stressed mind worries about for days."
+      ]
+    };
+
+    let currentWisdomIdx = new Date().getDate() % japaneseWisdoms.length;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('streakCount').textContent = db.streak;
+      document.getElementById('lifestyleSelect').value = db.lifestyle;
+      if (db.name) {
+        document.getElementById('userNameInput').value = db.name;
+        generateAuraCard(db.name);
+        document.getElementById('auraResultBox').classList.remove('hidden');
+      }
+      updateSmartAdvice();
+      renderDailyCard();
+      renderHaradaGrid();
+    });
+
+    function saveProfileSettings() {
+      db.lifestyle = document.getElementById('lifestyleSelect').value;
+      saveDB();
+      updateSmartAdvice();
+    }
+
+    function updateSmartAdvice() {
+      const list = lifestyleQuotes[db.lifestyle] || lifestyleQuotes.career;
+      const quote = list[new Date().getDate() % list.length];
+      const prefix = db.name ? `🌟 ${db.name}, Today's Guidance: ` : "🌟 Today's Guidance: ";
+      document.getElementById('smartAdviceBox').textContent = prefix + quote;
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.replace('text-amber-400', 'text-gray-400'));
+      btn.classList.replace('text-gray-400', 'text-amber-400');
+      if (id === 'daily') renderDailyCard();
+    }
+
+    function checkInStreak() {
+      const today = new Date().toDateString();
+      if (db.lastCheckIn !== today) {
+        db.streak++;
+        db.lastCheckIn = today;
+        saveDB();
+        document.getElementById('streakCount').textContent = db.streak;
+        alert('🔥 Streak updated: ' + db.streak + ' Days!');
+      } else {
+        alert('✅ Today checked in! Come back tomorrow for Day ' + (db.streak + 1));
+      }
+    }
+
+    const mantraPool = [
+      ["WEALTH", "CLARITY", "UNSTOPPABLE"],
+      ["ABUNDANCE", "PEACE", "LEADERSHIP"],
+      ["DISCIPLINE", "MIRACLES", "FREEDOM"],
+      ["FOCUS", "PROSPERITY", "CONFIDENCE"],
+      ["WISDOM", "VICTORY", "HARMONY"]
+    ];
+
+    function startAuraGeneration() {
+      const name = document.getElementById('userNameInput').value.trim();
+      if (!name) return alert('Please enter your name first!');
+      db.name = name;
+      saveDB();
+      updateSmartAdvice();
+      renderDailyCard();
+
+      const modal = document.getElementById('adTimerModal');
+      const countEl = document.getElementById('adCountdown');
+      modal.classList.remove('hidden');
+      let sec = 3;
+      countEl.textContent = sec;
+      const t = setInterval(() => {
+        sec--;
+        countEl.textContent = sec;
+        if (sec <= 0) {
+          clearInterval(t);
+          modal.classList.add('hidden');
+          generateAuraCard(name);
+          document.getElementById('auraResultBox').classList.remove('hidden');
+        }
+      }, 800);
+    }
+
+    function generateAuraCard(name) {
+      const canvas = document.getElementById('auraCanvas');
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+      grad.addColorStop(0, '#091916');
+      grad.addColorStop(1, '#1c1608');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(60, 60, 960, 1800);
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✦ 2027 PERMANENT AURA BLUEPRINT ✦', 540, 220);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 84px serif';
+      ctx.fillText(name.toUpperCase(), 540, 380);
+
+      const idx = name.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % mantraPool.length;
+      mantraPool[idx].forEach((word, i) => {
+        const y = 640 + i * 230;
+        ctx.fillStyle = 'rgba(234, 179, 8, 0.14)';
+        ctx.fillRect(160, y - 95, 760, 150);
+        ctx.strokeStyle = '#eab308';
+        ctx.strokeRect(160, y - 95, 760, 150);
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 66px serif';
+        ctx.fillText(word, 540, y);
+      });
+
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = 'bold 40px sans-serif';
+      ctx.fillText('“Wired for Top 1% Discipline in 2027.”', 540, 1480);
+
+      ctx.fillStyle = '#eab308';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText('Create yours at ' + window.location.hostname, 540, 1760);
+    }
+
+    function nextWisdom() {
+      currentWisdomIdx = (currentWisdomIdx + 1) % japaneseWisdoms.length;
+      renderDailyCard();
+    }
+
+    function renderDailyCard() {
+      const canvas = document.getElementById('dailyCanvas');
+      const ctx = canvas.getContext('2d');
+      const item = japaneseWisdoms[currentWisdomIdx];
+      const userName = db.name || '2027 Achiever';
+
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+      grad.addColorStop(0, '#181206');
+      grad.addColorStop(1, '#061915');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(70, 70, 940, 1780);
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('JAPANESE WISDOM SERIES • ' + new Date().toDateString().toUpperCase(), 540, 230);
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 58px serif';
+      ctx.fillText(item.title, 540, 440);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 46px sans-serif';
+      wrapText(ctx, `“${item.desc}”`, 540, 680, 820, 74);
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 42px serif';
+      ctx.fillText(`— ${userName}'s Daily Status`, 540, 1340);
+
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '30px sans-serif';
+      ctx.fillText(window.location.hostname, 540, 1740);
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    // HARADA GRID
+    const haradaPresets = {
+      wealth: { center: "WEALTH 2027", habits: ["Track rupees", "Learn AI skill", "Save 30%", "Read finance", "No impulse buy", "Build asset", "Weekly review", "Wake 6 AM"] },
+      fitness: { center: "PEAK BODY", habits: ["10k steps", "3L water", "7.5h sleep", "Clean protein", "45m workout", "No sugar", "Stretch 10m", "Early dinner"] },
+      business: { center: "EMPIRE 2027", habits: ["Post 1 reel", "Call 3 leads", "2h deep work", "Automate task", "Track sales", "Improve offer", "Read business", "Zero distraction"] },
+      peace: { center: "INNER PEACE", habits: ["15m silence", "3 gratitudes", "No morning phone", "Say no calmly", "Evening walk", "Declutter desk", "Deep breathing", "Forgive fast"] }
+    };
+
+    function renderHaradaGrid() {
+      const key = document.getElementById('goalPresetSelect').value;
+      const data = haradaPresets[key];
+      const box = document.getElementById('haradaGridContainer');
+      box.innerHTML = '';
+      let done = 0;
+
+      for (let i = 0; i < 81; i++) {
+        const cell = document.createElement('div');
+        const id = key + '_' + i;
+        const isDone = !!db.completedHabits[id];
+        if (isDone) done++;
+        cell.className = 'harada-cell aspect-square rounded flex items-center justify-center text-center p-0.5 cursor-pointer border ';
+        if (i === 40) {
+          cell.className += 'bg-amber-400 text-black font-bold border-amber-300';
+          cell.textContent = data.center;
+        } else {
+          cell.className += isDone ? 'bg-amber-400/30 text-amber-200 border-amber-400 line-through' : 'bg-white/5 text-gray-300 border-white/10';
+          cell.textContent = data.habits[i % 8];
+          cell.onclick = () => {
+            db.completedHabits[id] = !db.completedHabits[id];
+            saveDB();
+            renderHaradaGrid();
+          };
+        }
+        box.appendChild(cell);
+      }
+      document.getElementById('habitProgressBadge').textContent = `${done}/64`;
+    }
+
+    function downloadCanvas(id, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = document.getElementById(id).toDataURL('image/png');
+      link.click();
+    }
+
+    function shareToWhatsApp(type) {
+      const url = window.location.href;
+      const msg = type === 'aura'
+        ? `✨ Check your 2027 Aura & 16 Japanese Wisdoms free here 👉 ${url}`
+        : `🇯🇵 Today's Japanese Wisdom Status — Create yours with your name free 👉 ${url}`;
+      const wa = ['https://', 'api.', 'whatsapp.com', '/send?text='].join('');
+      window.open(wa + encodeURIComponent(msg), '_blank');
+    }
+  </script>
+</body>
+</html>
